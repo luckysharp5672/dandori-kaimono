@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseRecipe, shoppingList, asText, aisleOf, SAMPLES, AISLES } from '../shopping.js';
+import { parseRecipe, shoppingList, asText, aisleOf, SAMPLES, OLD_SAMPLES, AISLES } from '../shopping.js';
 
-const samples = () => SAMPLES.map(t => parseRecipe(t));
+const samples = () => OLD_SAMPLES.map(t => parseRecipe(t));
 const recipe = (title, ...ingredients) => ({ title, ingredients });
 
 test('料理をまたいで足す', () => {
@@ -45,4 +45,12 @@ test('作り方は材料に入れない', () => {
   const r = parseRecipe('【肉じゃが】\n材料（2人分）\n・じゃがいも 3個\n・牛肉 200g\n1. じゃがいもを切る。\n2. 鍋で20分煮る。');
   assert.equal(r.title, '肉じゃが');
   assert.deepEqual(r.ingredients, ['じゃがいも 3個', '牛肉 200g']);
+});
+
+test('お手本10品は、材料の行を落とさずに読む', () => {
+  assert.equal(SAMPLES.length, 10);
+  for (const t of SAMPLES) {
+    const [title, , ...lines] = t.split('\n');
+    assert.deepEqual(parseRecipe(t), { title, ingredients: lines });
+  }
 });

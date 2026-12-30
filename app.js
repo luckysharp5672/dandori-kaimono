@@ -1,4 +1,4 @@
-import { parseRecipe, shoppingList, asText, AISLES, SAMPLES } from './shopping.js';
+import { parseRecipe, shoppingList, asText, AISLES, SAMPLES, OLD_SAMPLES } from './shopping.js';
 import * as cloud from './cloud.js';
 
 const KEY = 'kitchen-navi-shopping';
@@ -79,14 +79,23 @@ function edit(recipe) {
 }
 
 $('add').onclick = () => edit(null);
-// まだ無いお手本を足す。select が false なら、買い物の対象には入れずに一覧へ置くだけ
+const SEED = 2; // お手本を変えたら上げる
+const same = (a, b) => a.title === b.title && a.ingredients.join('\n') === b.ingredients.join('\n');
+
+// まだ無いお手本を足し、手を加えていない前の版のお手本は新しくする。
+// 自分のレシピがある人には、買い物の対象に入れずに一覧へ置くだけ
 function addSamples(select = true) {
+  const old = OLD_SAMPLES.map(t => parseRecipe(t));
   for (const r of SAMPLES.map(t => parseRecipe(t))) {
-    if (book.recipes.some(x => x.title === r.title)) continue;
-    add(r);
-    if (!select) book.selected.pop();
+    const mine = book.recipes.find(x => x.title === r.title);
+    if (mine) {
+      if (old.some(o => same(o, mine))) mine.ingredients = r.ingredients;
+      else continue;
+    } else add(r);
+    const id = mine?.id ?? book.recipes.at(-1).id;
+    book.selected = toggle(book.selected, id, select);
   }
-  book.seeded = true;
+  book.seeded = SEED;
 }
 $('sample').onclick = () => {
   addSamples();
@@ -323,8 +332,9 @@ $('send').onclick = () => {
 };
 
 // 初めて開いたときから、お手本を登録しておく（消したら戻さない）
-if (!book.seeded) {
-  addSamples(book.recipes.length === 0);
+if (book.seeded !== SEED) {
+  const titles = new Set(SAMPLES.map(t => parseRecipe(t).title));
+  addSamples(book.recipes.every(r => titles.has(r.title)));
   save();
 }
 home();
