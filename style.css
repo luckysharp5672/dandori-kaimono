@@ -19,3 +19,6 @@ small{display:block;color:#666;font-size:.75rem}
 .left{font-weight:bold}
 .warn{color:#a33}
 .warn:empty,.left:empty{display:none}
+#state:empty{display:none}
+button.claimed{background:#e4f0e8;font-weight:bold}
+button:disabled{opacity:.5}

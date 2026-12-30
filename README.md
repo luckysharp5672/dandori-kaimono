@@ -4,5 +4,6 @@
 
 公開ページ: https://luckysharp5672.github.io/dandori-kaimono/
 
-- レシピとチェックは、そのブラウザの中だけ（localStorage）に保存します
+- レシピは、そのブラウザの中だけ（localStorage）に保存します
+- 「家族と共有する」を使うと、買い物リスト（品名・量・料理名・担当の呼び名）を Firebase に置き、リンクを知っている人と一緒に使えます（ルール：`artifact/shopping.rules`）
 - テスト: `npm test`

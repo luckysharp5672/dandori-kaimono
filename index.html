@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; connect-src 'self' https://www.gstatic.com https://*.googleapis.com; object-src 'none'; base-uri 'none'">
 <meta name="theme-color" content="#2f6b45">
 <title>だんどりナビ 買い物リスト</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -17,9 +17,10 @@
     <p class="hint">作る料理にチェックを付けて「買い物リスト」。</p>
     <ul id="recipes"></ul>
     <button id="add">レシピを追加</button>
-    <button id="sample">お手本（おせち）を入れる</button>
+    <button id="sample">お手本（おせち・おでん）を入れ直す</button>
     <button id="shop" class="primary">買い物リスト</button>
-    <p class="hint">レシピとチェックは、このブラウザの中だけに保存します。外には送りません。</p>
+    <button id="join">家族の共有リストに参加</button>
+    <p class="hint">レシピは、このブラウザの中だけに保存します。「家族と共有する」を使ったときだけ、買い物リスト（品名・量・料理名・担当の呼び名）をクラウドに置きます。</p>
   </section>
 
   <section id="edit" hidden>
@@ -36,12 +37,17 @@
 
   <section id="list" hidden>
     <h1>買い物リスト</h1>
+    <p id="state" class="hint"></p>
     <p id="left" class="left"></p>
     <p id="warn" class="warn"></p>
+    <button id="mine" hidden></button>
     <div id="items"></div>
     <form id="extra"><input id="extraName" placeholder="箸、ラップなど" aria-label="足す物"><button>物を足す</button></form>
-    <button id="send" class="primary">残りを送る</button>
+    <button id="share" class="primary">家族と共有する</button>
+    <button id="send">残りを文章で送る</button>
     <button id="uncheck">全部外す</button>
+    <button id="update" hidden>この端末の料理で材料を入れ替える</button>
+    <button id="leave" hidden>この端末の共有をやめる</button>
     <button id="back">料理の一覧に戻る</button>
     <p id="message" class="hint" role="status"></p>
   </section>

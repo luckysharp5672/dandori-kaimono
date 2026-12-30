@@ -1,10 +1,13 @@
 // 店で電波が弱くても開けるように。つながるときは新しい版を取りにいく
-const CACHE = 'kaimono-v1';
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'shopping.js', 'icon.svg', 'manifest.webmanifest'];
+const CACHE = 'kaimono-v3';
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'shopping.js', 'cloud.js', 'icon.svg', 'manifest.webmanifest'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  const url = new URL(e.request.url);
+  // 共有に使う Firebase の SDK も控えて、電波がないときも開けるようにする
+  const ours = url.origin === location.origin || url.href.startsWith('https://www.gstatic.com/firebasejs/');
+  if (e.request.method !== 'GET' || !ours) return;
   e.respondWith(fetch(e.request).then(res => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
     return res;
