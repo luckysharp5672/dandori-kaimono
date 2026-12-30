@@ -50,7 +50,9 @@ test('作り方は材料に入れない', () => {
 test('お手本10品は、材料の行を落とさずに読む', () => {
   assert.equal(SAMPLES.length, 10);
   for (const t of SAMPLES) {
-    const [title, , ...lines] = t.split('\n');
-    assert.deepEqual(parseRecipe(t), { title, ingredients: lines });
+    const [title, , ...rest] = t.split('\n');
+    const at = rest.indexOf('作り方');
+    const steps = rest.slice(at + 1).map(l => l.replace(/^\d+\. /, ''));
+    assert.deepEqual(parseRecipe(t), { title, ingredients: rest.slice(0, at), steps });
   }
 });

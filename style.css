@@ -22,3 +22,9 @@ small{display:block;color:#666;font-size:.75rem}
 #state:empty{display:none}
 button.claimed{background:#e4f0e8;font-weight:bold}
 button:disabled{opacity:.5}
+#step{font-size:1.6rem;font-weight:bold;line-height:1.6;min-height:8em}
+button.big{min-height:88px;font-size:1.4rem}
+.pair{display:flex;gap:8px}
+#dishes{display:flex;gap:6px;overflow-x:auto}
+#dishes button{width:auto;flex:none;min-height:40px;padding:0 12px;font-size:.85rem}
+#dishes button[aria-current=true],#listen[aria-pressed=true]{background:#e4f0e8;font-weight:bold}

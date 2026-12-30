@@ -1,5 +1,6 @@
 import { parseRecipe, shoppingList, asText, AISLES, SAMPLES, OLD_SAMPLES } from './shopping.js';
 import * as cloud from './cloud.js';
+import { initCook } from './cook.js';
 
 const KEY = 'kitchen-navi-shopping';
 const $ = id => document.getElementById(id);
@@ -49,16 +50,10 @@ const smallButton = (textContent, onclick) => el('button', { type: 'button', cla
 function home() {
   show('home');
   $('recipes').replaceChildren(...book.recipes.map(r => checkRow(
-    book.selected.includes(r.id), r.title, `材料 ${r.ingredients.length}件`,
+    book.selected.includes(r.id), r.title, `材料 ${r.ingredients.length}件・手順 ${r.steps?.length ?? 0}`,
     on => { book.selected = toggle(book.selected, r.id, on); save(); },
+    smallButton('作る', () => cook.open(r.id)),
     smallButton('直す', () => edit(r)),
-    smallButton('消す', () => {
-      if (!confirm(`「${r.title}」を消しますか？`)) return;
-      book.recipes = book.recipes.filter(x => x.id !== r.id);
-      book.selected = toggle(book.selected, r.id, false);
-      save();
-      home();
-    }),
   )));
 }
 
@@ -75,11 +70,13 @@ function edit(recipe) {
   $('paste').value = '';
   $('title').value = recipe?.title ?? '';
   $('ingredients').value = recipe?.ingredients.join('\n') ?? '';
+  $('steps').value = recipe?.steps?.join('\n') ?? '';
+  $('delete').hidden = !recipe;
   show('edit');
 }
 
 $('add').onclick = () => edit(null);
-const SEED = 2; // お手本を変えたら上げる
+const SEED = 3; // お手本を変えたら上げる
 const same = (a, b) => a.title === b.title && a.ingredients.join('\n') === b.ingredients.join('\n');
 
 // まだ無いお手本を足し、手を加えていない前の版のお手本は新しくする。
@@ -90,7 +87,8 @@ function addSamples(select = true) {
     const mine = book.recipes.find(x => x.title === r.title);
     if (mine) {
       if (old.some(o => same(o, mine))) mine.ingredients = r.ingredients;
-      else continue;
+      else if (!same(r, mine)) continue;
+      if (!mine.steps?.length) mine.steps = r.steps;
     } else add(r);
     const id = mine?.id ?? book.recipes.at(-1).id;
     book.selected = toggle(book.selected, id, select);
@@ -107,11 +105,21 @@ $('read').onclick = () => {
   const r = parseRecipe($('paste').value);
   $('title').value = r.title;
   $('ingredients').value = r.ingredients.join('\n');
+  $('steps').value = r.steps.join('\n');
+};
+const lines = id => $(id).value.split('\n').map(l => l.trim()).filter(Boolean);
+$('delete').onclick = () => {
+  if (!confirm(`「${editing.title}」を消しますか？`)) return;
+  book.recipes = book.recipes.filter(x => x.id !== editing.id);
+  book.selected = toggle(book.selected, editing.id, false);
+  save();
+  home();
 };
 $('save').onclick = () => {
   const recipe = {
     title: $('title').value.trim() || '名前のないレシピ',
-    ingredients: $('ingredients').value.split('\n').map(l => l.trim()).filter(Boolean),
+    ingredients: lines('ingredients'),
+    steps: lines('steps'),
   };
   if (editing) Object.assign(editing, recipe);
   else add(recipe);
@@ -330,6 +338,14 @@ $('send').onclick = () => {
   if (!text) { $('message').textContent = '残っている物はありません。'; return; }
   send({ text }, text);
 };
+
+const cook = initCook({ book: () => book, save, show, home });
+
+// Android の Chrome などは、ボタンからホーム画面に追加できる
+let installEvent = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; $('install').hidden = false; });
+addEventListener('appinstalled', () => { $('install').hidden = true; });
+$('install').onclick = async () => { await installEvent?.prompt(); $('install').hidden = true; };
 
 // 初めて開いたときから、お手本を登録しておく（消したら戻さない）
 if (book.seeded !== SEED) {

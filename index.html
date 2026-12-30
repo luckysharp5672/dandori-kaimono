@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; connect-src 'self' https://www.gstatic.com https://*.googleapis.com; object-src 'none'; base-uri 'none'">
 <meta name="theme-color" content="#2f6b45">
-<title>だんどりナビ 買い物リスト</title>
+<title>だんどりナビ</title>
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="style.css">
@@ -14,11 +15,13 @@
 <main>
   <section id="home">
     <h1>だんどりナビ</h1>
-    <p class="hint">作る料理にチェックを付けて「買い物リスト」。</p>
+    <p class="hint">「作る」で手順を声で案内します。買い物は、料理にチェックを付けて「買い物リスト」。</p>
     <ul id="recipes"></ul>
     <button id="add">レシピを追加</button>
     <button id="sample">お手本（おせち・おでん10品）を入れ直す</button>
     <button id="shop" class="primary">買い物リスト</button>
+    <button id="install" hidden>このアプリをホーム画面に追加</button>
+    <p class="hint">追加ボタンが出ないとき：Android は Chrome の「⋮」→「ホーム画面に追加」、iPhone は Safari の共有ボタン →「ホーム画面に追加」。</p>
     <button id="join">家族の共有リストに参加</button>
     <p class="hint">レシピは、このブラウザの中だけに保存します。「家族と共有する」を使ったときだけ、買い物リスト（品名・量・料理名・担当の呼び名）をクラウドに置きます。</p>
   </section>
@@ -31,8 +34,25 @@
     <button id="read">読み取る</button>
     <label>料理の名前 <input id="title" maxlength="30"></label>
     <label>材料（1行に1つ。例：大根 1/2本）<textarea id="ingredients" rows="10"></textarea></label>
+    <label>手順（1行に1工程）<textarea id="steps" rows="10"></textarea></label>
     <button id="save" class="primary">保存</button>
     <button id="cancel">やめる</button>
+    <button id="delete">このレシピを消す</button>
+  </section>
+
+  <section id="cook" hidden>
+    <div id="dishes"></div>
+    <h1 id="cookTitle"></h1>
+    <p id="progress" class="left"></p>
+    <p id="step" aria-live="polite"></p>
+    <button id="next" class="primary big">次の工程</button>
+    <div class="pair"><button id="prev">前の工程</button><button id="again">もう一回</button></div>
+    <button id="listen" aria-pressed="false">声で操作する</button>
+    <p id="heard" class="hint" role="status"></p>
+    <p class="hint">声の言い方：「次」「前」「もう一回」「最初から」「材料」「ストップ」、料理の名前（切り替え）。読み上げている間は聞き取らないので、話し終わってから声をかけてください。</p>
+    <button id="readIngredients">材料を読み上げる</button>
+    <button id="restart">最初の工程から</button>
+    <button id="cookBack">料理の一覧に戻る</button>
   </section>
 
   <section id="list" hidden>
