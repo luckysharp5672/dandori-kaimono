@@ -17,3 +17,13 @@ test('声の命令', () => {
 test('会話では動かない', () => {
   for (const t of ['次の休みはいつ', 'その前にお茶', '材料を買いに行く', 'おでんおいしそう']) assert.equal(name(t), null, t);
 });
+
+test('指定した工程へ飛ぶ', () => {
+  const number = t => { const c = parseCommand(t); return c?.name === 'jump' ? c.number : null; };
+  for (const t of ['工程4に行って', '行程４に行って', '校庭4に飛んで', '工程四', '手順4へ', '4番目の工程', '第4工程に移動して', 'ステップ4をお願いします', '4番に戻って'])
+    assert.equal(number(t), 4, t);
+  assert.equal(number('工程十'), 10);
+  assert.equal(number('工程十二に行って'), 12);
+  assert.equal(number('工程二十'), 20);
+  for (const t of ['4', '4分煮る', '校庭に行って', '卵4個']) assert.equal(parseCommand(t), null, t);
+});

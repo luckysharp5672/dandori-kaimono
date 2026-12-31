@@ -1,5 +1,6 @@
 // 手順を1つずつ見せて読み上げ、声で前後に動かす画面。
 // 読み上げは speechSynthesis、聞き取りは SpeechRecognition（対応していないブラウザはボタンだけ）。
+import { normalizeDigits } from './shopping.js';
 
 const TAIL = '(?:の?(?:工程|手順))?(?:へ|に)?(?:お願いします|お願い|ください|して|進んで|を?(?:教えて|言って|読んで))?';
 const PATTERNS = [
@@ -11,9 +12,24 @@ const PATTERNS = [
   ['stop', '(?:ストップ|止めて|とめて|静かに|しずかに)'],
 ].map(([name, p]) => [name, new RegExp(`^(?:${p})$`)]);
 
+// 「工程4に行って」。音声認識が同じ読みの別の字にすることがある
+const NOUN = '(?:工程|行程|校庭|肯定|皇帝|高低|手順|ステップ)';
+const COUNT = '(\\d{1,2}|[一二三四五六七八九]?十[一二三四五六七八九]?|[一二三四五六七八九])';
+const GO = '(?:に|へ|まで|を)?(?:行って|いって|飛んで|とんで|移動して|移って|して|進んで|戻って|もどって|教えて|読んで|言って)?(?:ください|お願いします|お願い)?';
+const JUMP = new RegExp(`^(?:${NOUN}の?${COUNT}(?:番目?)?|第?${COUNT}(?:番目?の?${NOUN}?|の?${NOUN}))${GO}$`);
+
+function toNumber(s) {
+  if (/^\d/.test(s)) return Number(s);
+  const digit = c => '一二三四五六七八九'.indexOf(c) + 1;
+  const at = s.indexOf('十');
+  return at < 0 ? digit(s) : (at ? digit(s[0]) : 1) * 10 + digit(s.slice(at + 1) || ' ');
+}
+
 /** 聞き取った文を命令にする。調理中の会話で動かないように、文の全体が合うときだけ */
 export function parseCommand(text, titles = []) {
-  const s = text.replace(/[\s。、．，！？!?]/g, '');
+  const s = normalizeDigits(text).replace(/[\s。、．，！？!?]/g, '');
+  const jump = JUMP.exec(s);
+  if (jump) return { name: 'jump', number: toNumber(jump[1] ?? jump[2]) };
   const found = PATTERNS.find(([, re]) => re.test(s));
   if (found) return { name: found[0] };
   const i = titles.findIndex(t => [t, `${t}にして`, `${t}に切り替えて`, `${t}の手順`].includes(s));
@@ -133,7 +149,7 @@ export function initCook({ book, save, show, home }) {
     sayStep(`${recipe().title}。`);
   }
 
-  function run({ name, index }) {
+  function run({ name, index, number }) {
     const r = recipe();
     const i = position(r);
     if (name === 'next') {
@@ -142,6 +158,9 @@ export function initCook({ book, save, show, home }) {
     } else if (name === 'prev') {
       if (i === 0) sayStep('最初の工程です。');
       else { goTo(i - 1); sayStep(); }
+    } else if (name === 'jump') {
+      if (number < 1 || number > r.steps.length) speak(`${r.title}の工程は、1から${r.steps.length}までです。`);
+      else { goTo(number - 1); sayStep(); }
     } else if (name === 'again') sayStep();
     else if (name === 'first') { goTo(0); sayStep(); }
     else if (name === 'ingredients') speak(`${r.title}の材料です。${r.ingredients.join('、')}`);

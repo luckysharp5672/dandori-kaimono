@@ -1,5 +1,5 @@
 // 店で電波が弱くても開けるように。つながるときは新しい版を取りにいく
-const CACHE = 'kaimono-v5';
+const CACHE = 'kaimono-v6';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'shopping.js', 'cloud.js', 'cook.js', 'icon-192.png', 'icon.svg', 'manifest.webmanifest'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
