@@ -234,7 +234,7 @@ export function initCook({ book, save, show, home }) {
   function setListening(on) {
     listening = on;
     $('listen').setAttribute('aria-pressed', String(on));
-    $('listen').textContent = on ? '声で操作中（押すと止める）' : '声で操作する';
+    $('listen').textContent = on ? '声操作中' : '声操作';
     if (on) startRecognition();
     else stopRecognition();
   }
