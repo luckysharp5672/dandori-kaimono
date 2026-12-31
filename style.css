@@ -32,3 +32,7 @@ button.big{min-height:88px;font-size:1.4rem}
 .timer{display:flex;align-items:center;justify-content:space-between;border:1px solid #2f6b45;border-radius:10px;padding:6px 10px;margin:4px 0;font-weight:bold;font-variant-numeric:tabular-nums}
 .timer.over{background:#a33;border-color:#a33;color:#fff}
 .timer button{margin:0 0 0 6px;flex:none}
+.timerForm{display:flex;gap:8px;align-items:center}
+.timerForm label{display:flex;align-items:center;gap:4px;margin:0}
+.timerForm input:not([type=checkbox]){width:4.5em;min-height:52px;text-align:right}
+.timerForm button{flex:1}

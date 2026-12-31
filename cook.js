@@ -238,6 +238,17 @@ export function initCook({ book, save, show, home }) {
     else stopRecognition();
   }
 
+  $('timerForm').onsubmit = e => {
+    e.preventDefault();
+    const [min, sec] = ['timerMin', 'timerSec'].map(x => Number($(x).value || 0));
+    const total = Math.round(min * 60 + sec);
+    const ok = min >= 0 && sec >= 0 && total >= 1 && total <= 24 * 3600;
+    $('timerError').textContent = ok ? '' : '時間を入れてください（1秒から24時間まで）。';
+    if (!ok) return;
+    $('timerMin').value = $('timerSec').value = '';
+    document.activeElement?.blur(); // スマホのキーボードを閉じる
+    startTimer(total);
+  };
   $('next').onclick = () => run({ name: 'next' });
   $('prev').onclick = () => run({ name: 'prev' });
   $('again').onclick = () => run({ name: 'again' });

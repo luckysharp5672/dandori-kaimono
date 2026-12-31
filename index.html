@@ -23,7 +23,7 @@
     <button id="shop" class="primary">買い物リスト</button>
     <button id="install" hidden>このアプリをホーム画面に追加</button>
     <p class="hint">追加ボタンが出ないとき：Android は Chrome の「⋮」→「ホーム画面に追加」、iPhone は Safari の共有ボタン →「ホーム画面に追加」。</p>
-    <p class="hint">版 7</p>
+    <p class="hint">版 8</p>
     <button id="join">家族の共有リストに参加</button>
     <p class="hint">レシピは、このブラウザの中だけに保存します。「家族と共有する」を使ったときだけ、買い物リスト（品名・量・料理名・担当の呼び名）をクラウドに置きます。</p>
   </section>
@@ -48,6 +48,12 @@
     <p id="progress" class="left"></p>
     <p id="step" aria-live="polite"></p>
     <div id="stepTimers"></div>
+    <form id="timerForm" class="timerForm" novalidate>
+      <label><input id="timerMin" type="number" inputmode="numeric" min="0" max="999" placeholder="0">分</label>
+      <label><input id="timerSec" type="number" inputmode="numeric" min="0" max="59" placeholder="0">秒</label>
+      <button>タイマー開始</button>
+    </form>
+    <p id="timerError" class="warn" role="alert"></p>
     <button id="next" class="primary big">次の工程</button>
     <div class="pair"><button id="prev">前の工程</button><button id="again">もう一回</button></div>
     <button id="listen" aria-pressed="false">声で操作する</button>
