@@ -76,12 +76,12 @@ function edit(recipe) {
 }
 
 $('add').onclick = () => edit(null);
-const SEED = 3; // お手本を変えたら上げる
+const SEED = 4; // お手本を変えたら上げる
 const same = (a, b) => a.title === b.title && a.ingredients.join('\n') === b.ingredients.join('\n');
 
 // まだ無いお手本を足し、手を加えていない前の版のお手本は新しくする。
 // 自分のレシピがある人には、買い物の対象に入れずに一覧へ置くだけ
-function addSamples(select = true) {
+function addSamples(select = true, recheck = false) {
   const old = OLD_SAMPLES.map(t => parseRecipe(t));
   for (const r of SAMPLES.map(t => parseRecipe(t))) {
     const mine = book.recipes.find(x => x.title === r.title);
@@ -91,12 +91,13 @@ function addSamples(select = true) {
       if (!mine.steps?.length) mine.steps = r.steps;
     } else add(r);
     const id = mine?.id ?? book.recipes.at(-1).id;
-    book.selected = toggle(book.selected, id, select);
+    // すでにあるお手本のチェックは、入れ直すとき以外は変えない
+    if (!mine || recheck) book.selected = toggle(book.selected, id, select);
   }
   book.seeded = SEED;
 }
 $('sample').onclick = () => {
-  addSamples();
+  addSamples(true, true);
   save();
   home();
 };

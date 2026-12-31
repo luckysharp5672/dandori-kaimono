@@ -47,8 +47,8 @@ test('作り方は材料に入れない', () => {
   assert.deepEqual(r.ingredients, ['じゃがいも 3個', '牛肉 200g']);
 });
 
-test('お手本10品は、材料の行を落とさずに読む', () => {
-  assert.equal(SAMPLES.length, 10);
+test('お手本11品は、材料の行を落とさずに読む', () => {
+  assert.equal(SAMPLES.length, 11);
   for (const t of SAMPLES) {
     const [title, , ...rest] = t.split('\n');
     const at = rest.indexOf('作り方');
