@@ -16,16 +16,13 @@
   <div id="timers" aria-live="off"></div>
   <section id="home">
     <h1>だんどりナビ</h1>
-    <p class="hint">「作る」で手順を声で案内します。買い物は、料理にチェックを付けて「買い物リスト」。</p>
     <ul id="recipes"></ul>
     <button id="add">レシピを追加</button>
     <button id="sample">お手本（おせち・おでん10品）を入れ直す</button>
     <button id="shop" class="primary">買い物リスト</button>
     <button id="install" hidden>このアプリをホーム画面に追加</button>
-    <p class="hint">追加ボタンが出ないとき：Android は Chrome の「⋮」→「ホーム画面に追加」、iPhone は Safari の共有ボタン →「ホーム画面に追加」。</p>
-    <p class="hint">版 10</p>
+    <button type="button" class="helpOpen">操作説明</button>
     <button id="join">家族の共有リストに参加</button>
-    <p class="hint">レシピは、このブラウザの中だけに保存します。「家族と共有する」を使ったときだけ、買い物リスト（品名・量・料理名・担当の呼び名）をクラウドに置きます。</p>
   </section>
 
   <section id="edit" hidden>
@@ -58,8 +55,7 @@
     </form>
     <p id="timerError" class="warn" role="alert"></p>
     <p id="heard" class="hint" role="status"></p>
-    <p class="hint">声の言い方：「次」「前」「もう一回」「工程4に行って」「タイマー」「タイマー3分」「あと何分」「タイマー止めて」「最初から」「材料」「ストップ」、料理の名前（切り替え）。読み上げている間は聞き取らないので、話し終わってから声をかけてください。</p>
-    <p class="hint">タイマーは、この画面を開いたままにしてください。画面を消したり別のアプリを開いたりすると、鳴らないことがあります。</p>
+    <button type="button" class="helpOpen">操作説明</button>
     <button id="readIngredients">材料を読み上げる</button>
     <button id="restart">最初の工程から</button>
     <button id="cookBack">料理の一覧に戻る</button>
@@ -85,10 +81,35 @@
     <button id="uncheck">全部外す</button>
     <button id="update" hidden>この端末の料理で材料を入れ替える</button>
     <button id="leave" hidden>この端末の共有をやめる</button>
+    <button type="button" class="helpOpen">操作説明</button>
     <button id="back">料理の一覧に戻る</button>
     <p id="message" class="hint" role="status"></p>
   </section>
 </main>
+<dialog id="help" aria-labelledby="helpTitle">
+  <h2 id="helpTitle">操作説明</h2>
+  <h3>料理の一覧</h3>
+  <p>「作る」で、手順を1つずつ読み上げます。「直す」でレシピを直せます。</p>
+  <p>買い物は、料理にチェックを付けて「買い物リスト」を押します。</p>
+  <h3>作る画面の声</h3>
+  <p>「声操作」を押してから話します。</p>
+  <ul>
+    <li>「次」「前」「もう一回」「最初から」</li>
+    <li>「工程4に行って」</li>
+    <li>「タイマー」「タイマー3分」「あと何分」「タイマー止めて」</li>
+    <li>「材料」「ストップ」</li>
+    <li>料理の名前（その料理に切り替え）</li>
+  </ul>
+  <p>読み上げている間は聞き取りません。話し終わってから声をかけてください。聞き取りには通信が必要です。</p>
+  <h3>タイマー</h3>
+  <p>分と秒を入れて「タイマー開始」でも始められます。画面を開いたままにしてください。画面を消したり別のアプリを開いたりすると、鳴らないことがあります。</p>
+  <h3>ホーム画面に追加</h3>
+  <p>追加ボタンが出ないときは、Android は Chrome の「⋮」→「ホーム画面に追加」、iPhone は Safari の共有ボタン →「ホーム画面に追加」です。</p>
+  <h3>保存と共有</h3>
+  <p>レシピは、このブラウザの中だけに保存します。「家族と共有する」を使ったときだけ、買い物リスト（品名・量・料理名・担当の呼び名）をクラウドに置きます。</p>
+  <p class="hint">版 11</p>
+  <form method="dialog"><button class="primary">閉じる</button></form>
+</dialog>
 <script type="module" src="app.js"></script>
 </body>
 </html>
