@@ -13,6 +13,7 @@
 </head>
 <body>
 <main>
+  <div id="timers" aria-live="off"></div>
   <section id="home">
     <h1>だんどりナビ</h1>
     <p class="hint">「作る」で手順を声で案内します。買い物は、料理にチェックを付けて「買い物リスト」。</p>
@@ -22,6 +23,7 @@
     <button id="shop" class="primary">買い物リスト</button>
     <button id="install" hidden>このアプリをホーム画面に追加</button>
     <p class="hint">追加ボタンが出ないとき：Android は Chrome の「⋮」→「ホーム画面に追加」、iPhone は Safari の共有ボタン →「ホーム画面に追加」。</p>
+    <p class="hint">版 7</p>
     <button id="join">家族の共有リストに参加</button>
     <p class="hint">レシピは、このブラウザの中だけに保存します。「家族と共有する」を使ったときだけ、買い物リスト（品名・量・料理名・担当の呼び名）をクラウドに置きます。</p>
   </section>
@@ -45,11 +47,13 @@
     <h1 id="cookTitle"></h1>
     <p id="progress" class="left"></p>
     <p id="step" aria-live="polite"></p>
+    <div id="stepTimers"></div>
     <button id="next" class="primary big">次の工程</button>
     <div class="pair"><button id="prev">前の工程</button><button id="again">もう一回</button></div>
     <button id="listen" aria-pressed="false">声で操作する</button>
     <p id="heard" class="hint" role="status"></p>
-    <p class="hint">声の言い方：「次」「前」「もう一回」「工程4に行って」「最初から」「材料」「ストップ」、料理の名前（切り替え）。読み上げている間は聞き取らないので、話し終わってから声をかけてください。</p>
+    <p class="hint">声の言い方：「次」「前」「もう一回」「工程4に行って」「タイマー」「タイマー3分」「あと何分」「タイマー止めて」「最初から」「材料」「ストップ」、料理の名前（切り替え）。読み上げている間は聞き取らないので、話し終わってから声をかけてください。</p>
+    <p class="hint">タイマーは、この画面を開いたままにしてください。画面を消したり別のアプリを開いたりすると、鳴らないことがあります。</p>
     <button id="readIngredients">材料を読み上げる</button>
     <button id="restart">最初の工程から</button>
     <button id="cookBack">料理の一覧に戻る</button>

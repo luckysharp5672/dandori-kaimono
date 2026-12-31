@@ -1,6 +1,7 @@
 // 手順を1つずつ見せて読み上げ、声で前後に動かす画面。
 // 読み上げは speechSynthesis、聞き取りは SpeechRecognition（対応していないブラウザはボタンだけ）。
 import { normalizeDigits } from './shopping.js';
+import { initTimers, durationsIn, seconds, spoken } from './timer.js';
 
 const TAIL = '(?:の?(?:工程|手順))?(?:へ|に)?(?:お願いします|お願い|ください|して|進んで|を?(?:教えて|言って|読んで))?';
 const PATTERNS = [
@@ -25,11 +26,27 @@ function toNumber(s) {
   return at < 0 ? digit(s) : (at ? digit(s[0]) : 1) * 10 + digit(s.slice(at + 1) || ' ');
 }
 
+const AMOUNT = '(?:\\d+時間(?:半)?(?:\\d+分(?:半)?)?|\\d+分(?:半|間)?(?:\\d+秒)?|\\d+秒(?:間)?)';
+const POLITE = '(?:お願いします|お願い|ください)?';
+const START = '(?:を?(?:かけて|セットして|セット|スタート|開始|始めて|測って|はかって|して))?';
+const TIMER = new RegExp(`^(?:(${AMOUNT})の?(?:タイマー)${START}|タイマー(?:を)?(${AMOUNT})${START}|(${AMOUNT})(?:を)?(?:測って|はかって|計って)|タイマー${START})${POLITE}$`);
+const LEFT = /^(?:あと何分|あとなんぷん|あとどれくらい|あとどのくらい|残り時間|残り何分|タイマーは)(?:ですか|を教えて|教えて)?$/;
+const CANCEL = new RegExp(`^タイマー(?:を)?(?:止めて|とめて|ストップ|消して|取り消し|取り消して|キャンセル|解除)${POLITE}$`);
+
+const kanjiNumbers = s => s.replace(/([一二三四五六七八九]?十[一二三四五六七八九]?|[一二三四五六七八九])(?=分|秒|時間)/g, m => toNumber(m));
+
 /** 聞き取った文を命令にする。調理中の会話で動かないように、文の全体が合うときだけ */
 export function parseCommand(text, titles = []) {
-  const s = normalizeDigits(text).replace(/[\s。、．，！？!?]/g, '');
+  const s = kanjiNumbers(normalizeDigits(text.normalize('NFKC')).replace(/[\s。、，！？!?]/g, ''));
   const jump = JUMP.exec(s);
   if (jump) return { name: 'jump', number: toNumber(jump[1] ?? jump[2]) };
+  if (CANCEL.test(s)) return { name: 'cancelTimer' };
+  if (LEFT.test(s)) return { name: 'left' };
+  const timer = TIMER.exec(s);
+  if (timer) {
+    const amount = timer[1] ?? timer[2] ?? timer[3];
+    return { name: 'timer', sec: amount ? seconds(amount) : 0 };
+  }
   const found = PATTERNS.find(([, re]) => re.test(s));
   if (found) return { name: found[0] };
   const i = titles.findIndex(t => [t, `${t}にして`, `${t}に切り替えて`, `${t}の手順`].includes(s));
@@ -121,6 +138,12 @@ export function initCook({ book, save, show, home }) {
     $('step').textContent = r.steps[i];
     $('prev').disabled = i === 0;
     $('next').disabled = i === r.steps.length - 1;
+    $('stepTimers').replaceChildren(...durationsIn(r.steps[i]).map(d => {
+      const b = document.createElement('button');
+      b.textContent = `タイマー ${d.label}`;
+      b.onclick = () => startTimer(d.sec);
+      return b;
+    }));
     $('dishes').replaceChildren(...dishes().map(d => {
       const b = document.createElement('button');
       b.textContent = d.title;
@@ -149,8 +172,43 @@ export function initCook({ book, save, show, home }) {
     sayStep(`${recipe().title}。`);
   }
 
-  function run({ name, index, number }) {
+  async function syncAwake() {
+    if (opened() || timers.active()) { if (!wakeLock || wakeLock.released) await keepAwake(); }
+    else { wakeLock?.release(); wakeLock = null; }
+  }
+  const timers = initTimers({ book, save, say: text => speak(text), onChange: () => syncAwake() });
+
+  function startTimer(sec) {
     const r = recipe();
+    const length = sec || durationsIn(r.steps[position(r)])[0]?.sec;
+    if (!length) { speak('この工程には時間がありません。「タイマー3分」のように言ってください。'); return; }
+    timers.start(r.title, length);
+    speak(`${r.title}のタイマーを${spoken(length)}で始めます。`);
+  }
+
+  // いまの料理のタイマー。なければ全部
+  const mineOrAll = () => {
+    const mine = timers.all().filter(t => t.label === recipe().title);
+    return mine.length ? mine : timers.all();
+  };
+
+  function run({ name, index, number, sec }) {
+    const r = recipe();
+    if (name === 'timer') return startTimer(sec);
+    if (name === 'left') {
+      const left = mineOrAll();
+      return speak(left.length ? left.map(t => timers.remaining(t) > 0 ? `${t.label}は、あと${spoken(timers.remaining(t))}` : `${t.label}は時間です`).join('。') : '動いているタイマーはありません。');
+    }
+    if (name === 'cancelTimer' || (name === 'stop' && timers.ringing().length)) {
+      const over = timers.ringing();
+      const targets = over.length ? over : mineOrAll();
+      if (!targets.length) return speak('動いているタイマーはありません。');
+      const names = [...new Set(targets.map(t => t.label))];
+      // 別の料理のタイマーが何本もあるときは、まとめて消さない
+      if (!over.length && names.length > 1) return speak(`${names.join('と')}のタイマーがあります。料理の名前を言って切り替えてから、もう一度言ってください。`);
+      timers.remove(targets);
+      return speak(`${names.join('と')}のタイマーを止めました。`);
+    }
     const i = position(r);
     if (name === 'next') {
       if (i === r.steps.length - 1) speak(`これで${r.title}の工程は終わりです。`);
@@ -193,14 +251,13 @@ export function initCook({ book, save, show, home }) {
   $('cookBack').onclick = () => {
     setListening(false);
     hush();
-    wakeLock?.release();
-    wakeLock = null;
     home();
+    syncAwake();
   };
   document.addEventListener('visibilitychange', () => {
-    if (!opened()) return;
+    if (!opened() && !timers.active()) return;
     if (document.hidden) { stopRecognition(); synth?.cancel(); }
-    else { keepAwake(); speaking = false; startRecognition(); }
+    else { syncAwake(); speaking = false; startRecognition(); }
   });
 
   return {

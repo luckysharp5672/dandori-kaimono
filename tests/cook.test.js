@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseCommand } from '../cook.js';
+import { durationsIn, clock, spoken } from '../timer.js';
 
 const name = text => parseCommand(text, ['おでん', 'お煮しめ'])?.name ?? null;
 
@@ -26,4 +27,31 @@ test('指定した工程へ飛ぶ', () => {
   assert.equal(number('工程十二に行って'), 12);
   assert.equal(number('工程二十'), 20);
   for (const t of ['4', '4分煮る', '校庭に行って', '卵4個']) assert.equal(parseCommand(t), null, t);
+});
+
+test('タイマーの命令', () => {
+  const c = t => parseCommand(t);
+  assert.deepEqual(c('タイマー'), { name: 'timer', sec: 0 });
+  assert.deepEqual(c('タイマースタート'), { name: 'timer', sec: 0 });
+  for (const t of ['タイマー3分', '3分タイマー', '３分のタイマーをかけて', '三分測って', 'タイマーを3分セットして'])
+    assert.deepEqual(c(t), { name: 'timer', sec: 180 }, t);
+  assert.equal(c('タイマー1分30秒').sec, 90);
+  assert.equal(c('1時間半タイマー').sec, 5400);
+  assert.equal(c('あと何分').name, 'left');
+  assert.equal(c('タイマー止めて').name, 'cancelTimer');
+  assert.equal(c('ストップ').name, 'stop');
+  assert.equal(c('工程４に行って').number, 4);
+  for (const t of ['3分煮る', '3分ぐらいかな']) assert.equal(c(t), null, t);
+});
+
+test('工程の文の時間', () => {
+  const secs = t => durationsIn(t).map(d => d.sec);
+  assert.deepEqual(secs('ふたをして、ごく弱火で15分ほど焼く。裏返して2分焼く。'), [900, 120]);
+  assert.deepEqual(secs('弱火で20〜30分煮る。'), [1200]);
+  assert.deepEqual(secs('1時間半寝かせる'), [5400]);
+  assert.deepEqual(secs('4分の1に切る'), []);
+  assert.equal(clock(65), '1:05');
+  assert.equal(clock(3725), '1:02:05');
+  assert.equal(spoken(90), '1分30秒');
+  assert.equal(spoken(900), '15分');
 });
