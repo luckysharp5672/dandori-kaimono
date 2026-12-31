@@ -1,6 +1,7 @@
 // 手順を1つずつ見せて読み上げ、声で前後に動かす画面。
 // 読み上げは speechSynthesis、聞き取りは SpeechRecognition（対応していないブラウザはボタンだけ）。
 import { normalizeDigits } from './shopping.js';
+import { PLAN, planLabel } from './plan.js';
 import { initTimers, durationsIn, seconds, spoken } from './timer.js';
 
 const TAIL = '(?:の?(?:工程|手順))?(?:へ|に)?(?:お願いします|お願い|ください|して|進んで|を?(?:教えて|言って|読んで))?';
@@ -64,9 +65,11 @@ export function initCook({ book, save, show, home }) {
   let speechTimer;
   let wakeLock = null;
 
-  const recipe = () => book().recipes.find(r => r.id === id);
+  const recipe = () => id === PLAN.id ? PLAN : book().recipes.find(r => r.id === id);
+  // タイマーに付ける名前。段取りでは、工程の【 】の中
+  const label = () => planLabel(recipe().steps[position(recipe())]) ?? recipe().title;
   // 切り替えられる料理：チェックした料理と、いま開いている料理
-  const dishes = () => book().recipes.filter(r => r.steps?.length && (book().selected.includes(r.id) || r.id === id));
+  const dishes = () => [PLAN, ...book().recipes.filter(r => r.steps?.length && (book().selected.includes(r.id) || r.id === id))];
   const position = r => Math.min(book().position?.[r.id] ?? 0, Math.max(r.steps.length - 1, 0));
   const opened = () => !$('cook').hidden;
 
@@ -158,7 +161,7 @@ export function initCook({ book, save, show, home }) {
   const sayStep = (prefix = '') => {
     const r = recipe();
     const i = position(r);
-    speak(`${prefix}工程${i + 1}。${r.steps[i]}${i === r.steps.length - 1 ? 'これが最後の工程です。' : ''}`);
+    speak(`${prefix}工程${i + 1}。${r.steps[i].replace(/^【(.+?)】/, '$1。')}${i === r.steps.length - 1 ? 'これが最後の工程です。' : ''}`);
   };
 
   function goTo(i) {
@@ -183,13 +186,13 @@ export function initCook({ book, save, show, home }) {
     const r = recipe();
     const length = sec || durationsIn(r.steps[position(r)])[0]?.sec;
     if (!length) { speak('この工程には時間がありません。「タイマー3分」のように言ってください。'); return; }
-    timers.start(r.title, length);
-    speak(`${r.title}のタイマーを${spoken(length)}で始めます。`);
+    timers.start(label(), length);
+    speak(`${label()}のタイマーを${spoken(length)}で始めます。`);
   }
 
   // いまの料理のタイマー。なければ全部
   const mineOrAll = () => {
-    const mine = timers.all().filter(t => t.label === recipe().title);
+    const mine = timers.all().filter(t => t.label === label());
     return mine.length ? mine : timers.all();
   };
 
@@ -206,7 +209,7 @@ export function initCook({ book, save, show, home }) {
       if (!targets.length) return speak('動いているタイマーはありません。');
       const names = [...new Set(targets.map(t => t.label))];
       // 別の料理のタイマーが何本もあるときは、まとめて消さない
-      if (!over.length && names.length > 1) return speak(`${names.join('と')}のタイマーがあります。料理の名前を言って切り替えてから、もう一度言ってください。`);
+      if (!over.length && names.length > 1) return speak(`${names.join('と')}のタイマーがあります。画面の「取り消す」で選んで止めてください。`);
       timers.remove(targets);
       return speak(`${names.join('と')}のタイマーを止めました。`);
     }
@@ -222,7 +225,7 @@ export function initCook({ book, save, show, home }) {
       else { goTo(number - 1); sayStep(); }
     } else if (name === 'again') sayStep();
     else if (name === 'first') { goTo(0); sayStep(); }
-    else if (name === 'ingredients') speak(`${r.title}の材料です。${r.ingredients.join('、')}`);
+    else if (name === 'ingredients') speak(r.ingredients.length ? `${r.title}の材料です。${r.ingredients.join('、')}` : '材料は、料理を切り替えてから聞いてください。');
     else if (name === 'stop') hush();
     else if (name === 'dish') choose(dishes()[index].id);
   }
@@ -274,7 +277,7 @@ export function initCook({ book, save, show, home }) {
 
   return {
     open(recipeId) {
-      const r = book().recipes.find(x => x.id === recipeId);
+      const r = recipeId === PLAN.id ? PLAN : book().recipes.find(x => x.id === recipeId);
       if (!r.steps?.length) { alert('手順がありません。「直す」で手順を入れてください。'); return; }
       id = recipeId;
       show('cook');

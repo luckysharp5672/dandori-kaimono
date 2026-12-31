@@ -343,6 +343,8 @@ const cook = initCook({ book: () => book, save, show, home });
 
 for (const b of document.querySelectorAll('.helpOpen')) b.onclick = () => { $('help').showModal(); $('help').scrollTop = 0; };
 
+$('plan').onclick = () => cook.open('plan');
+
 // Android の Chrome などは、ボタンからホーム画面に追加できる
 let installEvent = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; $('install').hidden = false; });

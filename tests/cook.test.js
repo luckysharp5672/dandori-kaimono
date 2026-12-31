@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseCommand } from '../cook.js';
+import { PLAN, planLabel } from '../plan.js';
 import { durationsIn, clock, spoken } from '../timer.js';
 
 const name = text => parseCommand(text, ['おでん', 'お煮しめ'])?.name ?? null;
@@ -54,4 +55,9 @@ test('工程の文の時間', () => {
   assert.equal(clock(3725), '1:02:05');
   assert.equal(spoken(90), '1分30秒');
   assert.equal(spoken(900), '15分');
+});
+
+test('段取りの工程には、タイマーの名前が付く', () => {
+  for (const s of PLAN.steps) assert.ok(planLabel(s), s);
+  assert.equal(parseCommand('段取り', [PLAN.title]).name, 'dish');
 });
