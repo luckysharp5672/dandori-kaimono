@@ -135,6 +135,7 @@ export function initCook({ book, save, show, home }) {
     const i = position(r);
     $('cookTitle').textContent = r.title;
     $('progress').textContent = `工程 ${i + 1} / ${r.steps.length}`;
+    if ($('step').textContent !== r.steps[i]) $('cookHead').scrollTop = 0;
     $('step').textContent = r.steps[i];
     $('prev').disabled = i === 0;
     $('next').disabled = i === r.steps.length - 1;

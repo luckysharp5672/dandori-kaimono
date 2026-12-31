@@ -23,7 +23,7 @@
     <button id="shop" class="primary">買い物リスト</button>
     <button id="install" hidden>このアプリをホーム画面に追加</button>
     <p class="hint">追加ボタンが出ないとき：Android は Chrome の「⋮」→「ホーム画面に追加」、iPhone は Safari の共有ボタン →「ホーム画面に追加」。</p>
-    <p class="hint">版 8</p>
+    <p class="hint">版 9</p>
     <button id="join">家族の共有リストに参加</button>
     <p class="hint">レシピは、このブラウザの中だけに保存します。「家族と共有する」を使ったときだけ、買い物リスト（品名・量・料理名・担当の呼び名）をクラウドに置きます。</p>
   </section>
@@ -43,10 +43,13 @@
   </section>
 
   <section id="cook" hidden>
+    <div id="cookHead">
     <div id="dishes"></div>
     <h1 id="cookTitle"></h1>
     <p id="progress" class="left"></p>
     <p id="step" aria-live="polite"></p>
+    </div>
+    <div id="cookBody">
     <div id="stepTimers"></div>
     <form id="timerForm" class="timerForm" novalidate>
       <label><input id="timerMin" type="number" inputmode="numeric" min="0" max="999" placeholder="0">分</label>
@@ -63,6 +66,7 @@
     <button id="readIngredients">材料を読み上げる</button>
     <button id="restart">最初の工程から</button>
     <button id="cookBack">料理の一覧に戻る</button>
+    </div>
   </section>
 
   <section id="list" hidden>

@@ -22,7 +22,7 @@ small{display:block;color:#666;font-size:.75rem}
 #state:empty{display:none}
 button.claimed{background:#e4f0e8;font-weight:bold}
 button:disabled{opacity:.5}
-#step{font-size:1.6rem;font-weight:bold;line-height:1.6;min-height:8em}
+#step{font-size:1.5rem;font-weight:bold;line-height:1.55;min-height:4.7em;margin:8px 0}
 button.big{min-height:88px;font-size:1.4rem}
 .pair{display:flex;gap:8px}
 #dishes{display:flex;gap:6px;overflow-x:auto}
@@ -34,5 +34,12 @@ button.big{min-height:88px;font-size:1.4rem}
 .timer button{margin:0 0 0 6px;flex:none}
 .timerForm{display:flex;gap:8px;align-items:center}
 .timerForm label{display:flex;align-items:center;gap:4px;margin:0}
-.timerForm input:not([type=checkbox]){width:4.5em;min-height:52px;text-align:right}
-.timerForm button{flex:1}
+.timerForm input:not([type=checkbox]){width:3.8em;min-height:52px;text-align:right}
+.timerForm button{flex:1;white-space:nowrap;padding:0 4px}
+/* 作る画面：料理名・工程番号・手順の文は動かさず、下のボタンだけをスクロールする */
+main:has(#cook:not([hidden])){display:flex;flex-direction:column;height:100vh;height:100dvh;padding-bottom:0}
+main:has(#cook:not([hidden])) #timers{position:static;flex:none;max-height:22%;overflow-y:auto}
+#cook:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:0}
+#cookHead{flex:none;max-height:60%;overflow-y:auto;border-bottom:2px solid #2f6b45}
+#cookHead h1,#cookHead p{margin-top:4px;margin-bottom:4px}
+#cookBody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:16px}
